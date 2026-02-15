@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al Toque! Pizza - Las mejores pizzas de Rosario</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)),
+                        url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200') center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .badge {
+            background: #e63946;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .hero-logo {
+            width: min(280px, 70vw);
+            margin-bottom: 16px;
+            filter: drop-shadow(0 4px 20px rgba(0,0,0,0.6));
+        }
+        .hero p {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            color: #ccc;
+            max-width: 480px;
+            line-height: 1.6;
+            margin-bottom: 36px;
+        }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .btn-primary {
+            background: #e63946; color: white; border: none;
+            padding: 16px 36px; font-size: 1rem; font-weight: bold;
+            border-radius: 50px; cursor: pointer; text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s; display: inline-block;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(230,57,70,0.5); }
+        .btn-secondary {
+            background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5);
+            padding: 16px 36px; font-size: 1rem; font-weight: bold;
+            border-radius: 50px; cursor: pointer; text-decoration: none;
+            transition: border-color 0.2s, background 0.2s; display: inline-block;
+        }
+        .btn-secondary:hover { border-color: white; background: rgba(255,255,255,0.1); }
+
+        /* MENÚ */
+        .menu { background: #111; padding: 60px 20px; text-align: center; }
+        .menu-inner { max-width: 700px; margin: 0 auto; }
+        .menu h2, .promos h2, .features h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin-bottom: 8px; }
+        .menu h2 span, .promos h2 span, .features h2 span { color: #e63946; }
+        .menu-subtitle { color: #888; font-size: 0.95rem; margin-bottom: 20px; }
+
+        /* TABS */
+        .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+        .tab {
+            background: #1e1e1e; color: #aaa; border: 1px solid #2a2a2a;
+            padding: 10px 20px; border-radius: 50px; cursor: pointer;
+            font-size: 0.9rem; transition: all 0.2s;
+        }
+        .tab.active { background: #e63946; color: white; border-color: #e63946; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* TABLA MENÚ */
+        .menu-header {
+            display: grid;
+            padding: 10px 16px;
+            background: #e63946;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold; font-size: 0.8rem;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+        .menu-header span:not(:first-child), .menu-item span:not(:first-child) { text-align: right; }
+        .menu-list { border: 1px solid #2a2a2a; border-top: none; border-radius: 0 0 10px 10px; overflow: hidden; }
+        .menu-item {
+            display: grid;
+            padding: 10px 16px;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 0.9rem;
+            transition: background 0.15s;
+            align-items: center;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:hover { background: #1e1e1e; }
+        .menu-item span:not(:first-child) { color: #aaa; }
+        .menu-item.special { background: #1a1010; }
+        .menu-item.special span:first-child { color: #ff6b6b; }
+
+        /* grids */
+        .two-col  { grid-template-columns: 1fr 90px 90px; }
+        .three-col { grid-template-columns: 1fr 80px 80px 80px; }
+
+        /* BOTÓN AGREGAR AL CARRITO en cada fila */
+        .add-btn {
+            background: none; border: 1px solid #e63946; color: #e63946;
+            border-radius: 50px; padding: 3px 10px; font-size: 0.78rem;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+        }
+        .add-btn:hover { background: #e63946; color: white; }
+
+        /* PROMOS */
+        .promos { background: #0d0d0d; padding: 60px 20px; text-align: center; }
+        .promos-inner { max-width: 900px; margin: 0 auto; }
+        .promos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; margin-top: 32px;
+        }
+        .promo-card {
+            background: #1a1a1a; border: 2px solid #e63946;
+            border-radius: 16px; padding: 28px 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .promo-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(230,57,70,0.3); }
+        .promo-icon { font-size: 2rem; margin-bottom: 12px; }
+        .promo-desc { font-size: 0.95rem; color: #ccc; line-height: 1.6; margin-bottom: 16px; }
+        .promo-desc .plus { color: #e63946; font-weight: bold; font-size: 1.2rem; }
+        .promo-price { font-size: 1.5rem; font-weight: 900; color: #e63946; margin-bottom: 14px; }
+        .promo-add-btn {
+            background: #e63946; color: white; border: none;
+            padding: 10px 24px; border-radius: 50px; cursor: pointer;
+            font-size: 0.9rem; font-weight: bold; transition: transform 0.2s;
+        }
+        .promo-add-btn:hover { transform: scale(1.05); }
+
+        /* FEATURES */
+        .features { background: #111; padding: 60px 20px; text-align: center; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px; max-width: 900px; margin: 32px auto 0;
+        }
+        .feature-card {
+            background: #1e1e1e; border-radius: 16px; padding: 30px 20px;
+            border: 1px solid #2a2a2a; transition: transform 0.2s, border-color 0.2s;
+        }
+        .feature-card:hover { transform: translateY(-4px); border-color: #e63946; }
+        .feature-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .feature-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .feature-card p { font-size: 0.9rem; color: #888; line-height: 1.5; }
+
+        /* CTA */
+        .cta { background: #e63946; padding: 60px 20px; text-align: center; }
+        .cta h2 { font-size: clamp(1.6rem, 5vw, 2.5rem); font-weight: 900; margin-bottom: 12px; }
+        .cta p { font-size: 1rem; opacity: 0.85; margin-bottom: 28px; }
+        .btn-white {
+            background: white; color: #e63946; border: none;
+            padding: 16px 40px; font-size: 1rem; font-weight: bold;
+            border-radius: 50px; cursor: pointer; text-decoration: none;
+            display: inline-block; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-white:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+        footer { background: #0d0d0d; padding: 20px; text-align: center; font-size: 0.8rem; color: #555; }
+
+        /* ===== CARRITO ===== */
+        #cart-fab {
+            position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+            background: #e63946; color: white; border: none;
+            width: 60px; height: 60px; border-radius: 50%;
+            font-size: 1.5rem; cursor: pointer;
+            box-shadow: 0 4px 20px rgba(230,57,70,0.5);
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.2s;
+        }
+        #cart-fab:hover { transform: scale(1.1); }
+        #cart-count {
+            position: absolute; top: -4px; right: -4px;
+            background: #fff; color: #e63946;
+            font-size: 0.7rem; font-weight: bold;
+            width: 20px; height: 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #cart-count.hidden { display: none; }
+
+        /* OVERLAY */
+        #cart-overlay {
+            display: none;
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1001;
+        }
+        #cart-overlay.open { display: block; }
+
+        /* DRAWER */
+        #cart-drawer {
+            position: fixed; top: 0; right: -100%; width: min(400px, 100vw);
+            height: 100%; background: #1a1a1a; z-index: 1002;
+            display: flex; flex-direction: column;
+            transition: right 0.3s ease; box-shadow: -4px 0 30px rgba(0,0,0,0.5);
+        }
+        #cart-drawer.open { right: 0; }
+        .cart-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; border-bottom: 1px solid #2a2a2a;
+        }
+        .cart-header h3 { font-size: 1.2rem; }
+        .cart-close {
+            background: none; border: none; color: #aaa;
+            font-size: 1.5rem; cursor: pointer; padding: 4px 8px;
+        }
+        .cart-close:hover { color: white; }
+        #cart-items {
+            flex: 1; overflow-y: auto; padding: 16px;
+        }
+        .cart-empty { text-align: center; color: #666; margin-top: 60px; font-size: 1rem; }
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; border-bottom: 1px solid #2a2a2a; gap: 10px;
+        }
+        .cart-item-info { flex: 1; }
+        .cart-item-info strong { display: block; font-size: 0.9rem; }
+        .cart-item-info small { color: #888; font-size: 0.8rem; }
+        .cart-item-controls { display: flex; align-items: center; gap: 8px; }
+        .qty-btn {
+            background: #2a2a2a; border: none; color: white;
+            width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+            font-size: 1rem; display: flex; align-items: center; justify-content: center;
+        }
+        .qty-btn:hover { background: #e63946; }
+        .cart-item-price { font-size: 0.9rem; color: #e63946; font-weight: bold; white-space: nowrap; }
+
+        .cart-footer {
+            padding: 16px; border-top: 1px solid #2a2a2a;
+        }
+        .cart-total {
+            display: flex; justify-content: space-between;
+            font-size: 1.1rem; font-weight: bold; margin-bottom: 16px;
+        }
+        .cart-total span:last-child { color: #e63946; }
+        #btn-send-order {
+            width: 100%; background: #25d366; color: white; border: none;
+            padding: 16px; border-radius: 12px; font-size: 1rem;
+            font-weight: bold; cursor: pointer; transition: background 0.2s;
+        }
+        #btn-send-order:hover { background: #1ebe57; }
+        #btn-clear-cart {
+            width: 100%; background: none; border: 1px solid #444; color: #888;
+            padding: 10px; border-radius: 12px; font-size: 0.85rem;
+            cursor: pointer; margin-top: 8px; transition: all 0.2s;
+        }
+        #btn-clear-cart:hover { border-color: #e63946; color: #e63946; }
+
+        /* TOAST */
+        #toast {
+            position: fixed; bottom: 100px; right: 24px; z-index: 2000;
+            background: #333; color: white; padding: 10px 18px;
+            border-radius: 8px; font-size: 0.9rem;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        #toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <section class="hero">
+        <span class="badge">🏆 El mejor local de Rosario</span>
+        <img src="/superpizza/logo.png" alt="Al Toque! Pizza" class="hero-logo">
+        <p>La pizza artesanal más rica de Rosario. Masa casera, ingredientes frescos y sabor que no olvidás.</p>
+        <div class="btn-group">
+            <a href="#menu" class="btn-primary">Ver el menú 🍕</a>
+            <a href="https://wa.me/543413952817" target="_blank" class="btn-secondary">Pedir por WhatsApp 📲</a>
+        </div>
+    </section>
+
+    <!-- MENÚ -->
+    <section class="menu" id="menu">
+        <div class="menu-inner">
+            <h2>🍕 Nuestro <span>Menú</span></h2>
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('p8', this)">8 Porciones</button>
+                <button class="tab" onclick="switchTab('p12', this)">⚡ SuperPizza 12 Porciones</button>
+            </div>
+
+            <!-- 8 PORCIONES -->
+            <div id="p8" class="tab-content active">
+                <p class="menu-subtitle">Pizzas clásicas · 8 porciones</p>
+                <div class="menu-header two-col">
+                    <span>Pizza</span><span>Entera</span><span>Media</span>
+                </div>
+                <div class="menu-list" id="menu-8p"></div>
+            </div>
+
+            <!-- 12 PORCIONES -->
+            <div id="p12" class="tab-content">
+                <p class="menu-subtitle">⚡ Medio metro · 12 porciones · Se venden enteras · Comen 6</p>
+                <div class="menu-header three-col">
+                    <span>Pizza</span><span>Entera</span><span>Media</span><span>Cuarto</span>
+                </div>
+                <div class="menu-list" id="menu-12p"></div>
+            </div>
+
+            <a href="https://wa.me/543413952817" target="_blank" class="btn-primary" style="margin-top:30px; display:inline-block;">
+                Pedir por WhatsApp 📲
+            </a>
+        </div>
+    </section>
+
+    <!-- PROMOS -->
+    <section class="promos" id="promos">
+        <div class="promos-inner">
+            <h2>🔥 Nuestras <span>Promos</span></h2>
+            <p class="menu-subtitle">Combinaciones irresistibles al mejor precio</p>
+            <div class="promos-grid" id="promos-grid"></div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features">
+        <h2>¿Por qué somos <span>los mejores</span>?</h2>
+        <div class="features-grid">
+            <div class="feature-card"><div class="icon">🌾</div><h3>Masa artesanal</h3><p>Preparada a diario con harina de primera calidad y fermentación lenta.</p></div>
+            <div class="feature-card"><div class="icon">🍅</div><h3>Ingredientes frescos</h3><p>Seleccionamos los mejores ingredientes frescos del día para cada pizza.</p></div>
+            <div class="feature-card"><div class="icon">🛵</div><h3>Delivery rápido</h3><p>Te la llevamos caliente a cualquier punto de Rosario.</p></div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <h2>¿Listo para pedir?</h2>
+        <p>Hacé tu pedido ahora y recibila en la puerta de tu casa.</p>
+        <a href="#menu" class="btn-white">Armar mi pedido 🍕</a>
+    </section>
+
+    <footer>© 2026 Al Toque! Pizza Rosario · Hecho con ❤️</footer>
+
+    <!-- CARRITO FAB -->
+    <button id="cart-fab" onclick="openCart()">
+        🛒
+        <span id="cart-count" class="hidden">0</span>
+    </button>
+
+    <!-- OVERLAY -->
+    <div id="cart-overlay" onclick="closeCart()"></div>
+
+    <!-- DRAWER -->
+    <div id="cart-drawer">
+        <div class="cart-header">
+            <h3>🛒 Tu pedido</h3>
+            <button class="cart-close" onclick="closeCart()">✕</button>
+        </div>
+        <div id="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total</span>
+                <span id="cart-total-price">$0</span>
+            </div>
+            <button id="btn-send-order" onclick="sendToWhatsApp()">Enviar pedido por WhatsApp 📲</button>
+            <button id="btn-clear-cart" onclick="clearCart()">Vaciar carrito</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script>
+    // ====== DATOS ======
+    const pizzas8 = [
+        {n:"1. Muzza", e:12000, m:6000},
+        {n:"2. Doble Muzza", e:13900, m:7000},
+        {n:"3. Fugazza", e:13200, m:6600},
+        {n:"4. Especial", e:15000, m:7500},
+        {n:"5. Cantimpalo", e:15000, m:7500},
+        {n:"6. Pollo", e:16000, m:8000},
+        {n:"7. Anchoas", e:14500, m:7300},
+        {n:"8. Viena", e:14500, m:7300},
+        {n:"9. Napolitana", e:14500, m:7300},
+        {n:"10. Roquefort", e:17000, m:8500},
+        {n:"11. Palmitos", e:18000, m:9000},
+        {n:"12. Jamón Crudo", e:18000, m:9000},
+        {n:"14. Ciboulette", e:13900, m:7000},
+        {n:"15. Champignón", e:17000, m:8500},
+        {n:"16. Choclo", e:14500, m:7300},
+        {n:"17. 4 Quesos", e:18000, m:9000},
+        {n:"18. Tropical", e:18000, m:9000},
+        {n:"20. Baldomero ⭐", e:15500, m:7800, special:true},
+        {n:"21. Cheddar y Doritos", e:18000, m:9000},
+        {n:"22. Rúcula", e:14500, m:7300},
+        {n:"24. Huevo Frito", e:15000, m:7500},
+        {n:"25. Cheddar y Verdeo", e:17000, m:8500},
+        {n:"26. Mortal 🔥", e:18000, m:9000, special:true},
+        {n:"27. Fatality 🔥", e:18000, m:9000, special:true},
+        {n:"28. Hulk 🔥", e:18000, m:9000, special:true},
+        {n:"29. Triple Muzza", e:15500, m:7800},
+    ];
+
+    const pizzas12 = [
+        {n:"1. Muzza", e:24000, m:12000, c:6000},
+        {n:"2. Doble Muzza", e:27800, m:13900, c:7000},
+        {n:"3. Fugazza", e:26400, m:13200, c:6600},
+        {n:"4. Especial", e:30000, m:15000, c:7500},
+        {n:"5. Cantimpalo", e:30000, m:15000, c:7500},
+        {n:"6. Pollo", e:32000, m:16000, c:8000},
+        {n:"7. Anchoas", e:29000, m:14500, c:7300},
+        {n:"8. Viena", e:29000, m:14500, c:7300},
+        {n:"9. Napolitana", e:29000, m:14500, c:7300},
+        {n:"10. Roquefort", e:34000, m:17000, c:8500},
+        {n:"11. Palmitos", e:36000, m:18000, c:9000},
+        {n:"12. Jamón Crudo", e:36000, m:18000, c:9000},
+        {n:"14. Ciboulette", e:27800, m:13900, c:7000},
+        {n:"15. Champignón", e:34000, m:17000, c:8500},
+        {n:"16. Choclo", e:29000, m:14500, c:7300},
+        {n:"17. 4 Quesos", e:36000, m:18000, c:9000},
+        {n:"18. Tropical", e:36000, m:18000, c:9000},
+        {n:"20. Baldomero ⭐", e:31000, m:15500, c:7800, special:true},
+        {n:"21. Cheddar y Doritos", e:36000, m:18000, c:9000},
+        {n:"22. Rúcula", e:29000, m:14500, c:7300},
+        {n:"24. Huevo Frito", e:30000, m:15000, c:7500},
+        {n:"25. Cheddar y Verdeo", e:34000, m:17000, c:8500},
+        {n:"26. Mortal 🔥", e:36000, m:18000, c:9000, special:true},
+        {n:"27. Fatality 🔥", e:36000, m:18000, c:9000, special:true},
+        {n:"28. Hulk 🔥", e:36000, m:18000, c:9000, special:true},
+        {n:"29. Triple Muzza", e:31000, m:15500, c:7800},
+    ];
+
+    const promos = [
+        {icon:"🍕🥟", desc:"1 Pizza Muzza + 6 Empanadas", price:18500},
+        {icon:"🍕🥪", desc:"1 Pizza Especial + 1 Carlitos Común", price:20000},
+        {icon:"🍔🥟", desc:"1 Torpedo de Hamburguesas + 6 Empanadas", price:19000},
+        {icon:"🍕🍕", desc:"2 Pizzas Muzza", price:21000},
+    ];
+
+    // ====== RENDER MENÚ ======
+    function fmt(n){ return '$' + n.toLocaleString('es-AR'); }
+
+    function renderMenu8() {
+        const el = document.getElementById('menu-8p');
+        el.innerHTML = pizzas8.map(p => `
+            <div class="menu-item two-col${p.special?' special':''}">
+                <span>${p.n}</span>
+                <span><button class="add-btn" onclick="addToCart('${p.n.replace(/'/g,"\\'")} (8p Entera)', ${p.e})">${fmt(p.e)} +</button></span>
+                <span><button class="add-btn" onclick="addToCart('${p.n.replace(/'/g,"\\'")} (8p Media)', ${p.m})">${fmt(p.m)} +</button></span>
+            </div>`).join('');
+    }
+
+    function renderMenu12() {
+        const el = document.getElementById('menu-12p');
+        el.innerHTML = pizzas12.map(p => `
+            <div class="menu-item three-col${p.special?' special':''}">
+                <span>${p.n}</span>
+                <span><button class="add-btn" onclick="addToCart('${p.n.replace(/'/g,"\\'")} (12p Entera)', ${p.e})">${fmt(p.e)} +</button></span>
+                <span><button class="add-btn" onclick="addToCart('${p.n.replace(/'/g,"\\'")} (12p Media)', ${p.m})">${fmt(p.m)} +</button></span>
+                <span><button class="add-btn" onclick="addToCart('${p.n.replace(/'/g,"\\'")} (12p Cuarto)', ${p.c})">${fmt(p.c)} +</button></span>
+            </div>`).join('');
+    }
+
+    function renderPromos() {
+        const el = document.getElementById('promos-grid');
+        el.innerHTML = promos.map(p => `
+            <div class="promo-card">
+                <div class="promo-icon">${p.icon}</div>
+                <div class="promo-desc">${p.desc.replace(' + ', '<br><span class="plus">+</span><br>')}</div>
+                <div class="promo-price">${fmt(p.price)}</div>
+                <button class="promo-add-btn" onclick="addToCart('Promo: ${p.desc.replace(/'/g,"\\'")}', ${p.price})">Agregar al pedido 🛒</button>
+            </div>`).join('');
+    }
+
+    // ====== CARRITO ======
+    let cart = [];
+
+    function addToCart(name, price) {
+        const idx = cart.findIndex(i => i.name === name);
+        if (idx >= 0) { cart[idx].qty++; }
+        else { cart.push({name, price, qty: 1}); }
+        updateCartUI();
+        showToast('✅ Agregado: ' + name.split('(')[0].trim());
+        openCart();
+    }
+
+    function removeFromCart(name) {
+        const idx = cart.findIndex(i => i.name === name);
+        if (idx < 0) return;
+        cart[idx].qty--;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        updateCartUI();
+    }
+
+    function clearCart() {
+        cart = [];
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const count = cart.reduce((s, i) => s + i.qty, 0);
+
+        // Badge
+        const badge = document.getElementById('cart-count');
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+
+        // Total
+        document.getElementById('cart-total-price').textContent = fmt(total);
+
+        // Items
+        const el = document.getElementById('cart-items');
+        if (cart.length === 0) {
+            el.innerHTML = '<p class="cart-empty">Tu carrito está vacío 🍕</p>';
+            return;
+        }
+        el.innerHTML = cart.map(item => `
+            <div class="cart-item">
+                <div class="cart-item-info">
+                    <strong>${item.name}</strong>
+                    <small>${fmt(item.price)} c/u</small>
+                </div>
+                <div class="cart-item-controls">
+                    <button class="qty-btn" onclick="removeFromCart('${item.name.replace(/'/g,"\\'")}')">−</button>
+                    <span>${item.qty}</span>
+                    <button class="qty-btn" onclick="addToCart('${item.name.replace(/'/g,"\\'")}', ${item.price})">+</button>
+                </div>
+                <div class="cart-item-price">${fmt(item.price * item.qty)}</div>
+            </div>`).join('');
+    }
+
+    function openCart() {
+        document.getElementById('cart-drawer').classList.add('open');
+        document.getElementById('cart-overlay').classList.add('open');
+    }
+
+    function closeCart() {
+        document.getElementById('cart-drawer').classList.remove('open');
+        document.getElementById('cart-overlay').classList.remove('open');
+    }
+
+    function sendToWhatsApp() {
+        if (cart.length === 0) { showToast('⚠️ Agregá items primero'); return; }
+        const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        let msg = '🍕 *Hola! Quiero hacer un pedido:*\n\n';
+        cart.forEach(i => { msg += `• ${i.qty}x ${i.name} → ${fmt(i.price * i.qty)}\n`; });
+        msg += `\n*Total: ${fmt(total)}*`;
+        window.open('https://wa.me/543413952817?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function switchTab(id, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // ====== INIT ======
+    renderMenu8();
+    renderMenu12();
+    renderPromos();
+    updateCartUI();
+    </script>
+</body>
+</html>
